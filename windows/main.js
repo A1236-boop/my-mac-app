@@ -157,8 +157,10 @@ ipcMain.handle('print-to-pdf', async (_e, defaultName) => {
 ipcMain.handle('ocr-image', async (_e, filePath) => {
   const { createWorker } = require('tesseract.js');
   const langPath = app.isPackaged ? process.resourcesPath : path.join(__dirname, 'assets');
+  // 安装目录（Program Files）只读，缓存必须写到用户可写目录，否则首次识别会失败
+  const cachePath = app.getPath('userData');
   const worker = await createWorker('chi_sim', 1, {
-    langPath, cachePath: langPath, gzip: true, logger: () => {}
+    langPath, cachePath, gzip: true, logger: () => {}
   });
   try {
     const { data } = await worker.recognize(filePath);

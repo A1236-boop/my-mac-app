@@ -29,6 +29,10 @@
       "renderer/**/*",
       "package.json"
     ],
+    "asarUnpack": [
+      "node_modules/tesseract.js/**/*",
+      "node_modules/tesseract.js-core/**/*"
+    ],
     "extraResources": [
       {
         "from": "assets/chi_sim.traineddata.gz",
