@@ -1,33 +1,38 @@
-# MyMacApp（视频播放器）
+# 视频播放器（macOS / Windows / Android）
 
-原生 SwiftUI + AVKit 的 macOS 本地视频播放器，配套 GitHub Actions 云端自动打包。
+基于 Flutter + media_kit 的跨平台本地视频播放器，一套代码由 GitHub Actions 自动构建三端安装包。
 
 ## 功能
 
-- 点击「打开视频」或直接把视频文件拖进窗口播放
-- 支持播放 / 暂停、进度拖动、音量调节、全屏（AVKit 原生控制条）
-- 自动记住最近打开的 5 个视频，一键续看
-- 支持 MP4 / MOV / M4V 等 macOS 原生可播放格式
+- 点击「打开视频」选择文件，桌面端支持把视频直接拖进窗口
+- 播放 / 暂停、进度拖动、音量调节、全屏
+- 自动记住最近打开的 5 个视频
+- 支持 MP4 / MOV / MKV / AVI 等常见本地格式（取决于系统解码器）
 
-## 工作方式
+## 三端自动打包
 
-- 推送到 `main` 分支、提交 PR 或手动触发 Actions → 云端执行 `xcodebuild` 构建并生成 `MyMacApp.dmg`，在 Actions 页面 **Artifacts** 中下载。
-- 推送 `v*` 标签（如 `v1.0.0`）→ 除 Artifact 外还会自动创建 GitHub Release 并附带 DMG。
+| 平台 | 云端系统 | 产物 | 安装方式 |
+| --- | --- | --- | --- |
+| macOS | `macos-latest` | `MyMacApp.dmg` | 双击打开，拖进「应用程序」 |
+| Windows | `windows-latest` | `MyMacApp-Setup.exe` | 双击安装 |
+| Android | `ubuntu-latest` | `app-release.apk` | 传到手机后点击安装（需允许安装未知来源应用） |
+
+- 推送到 `main`、提交 PR 或手动触发 Actions → 三个平台并行构建，产物在 Actions 运行页底部 **Artifacts** 分别下载。
+- 推送 `v*` 标签（如 `v1.0.0`）→ 三端产物自动汇总发布到 GitHub Release。
+- 仓库为 Public，GitHub Actions 免费额度不限。
 
 ## 本地开发
 
-本机需要安装完整 Xcode（当前电脑仅安装了 Command Line Tools，云端构建不受影响）：
+需要安装 Flutter SDK（3.29+）以及对应平台的构建工具（Xcode / Visual Studio / Android Studio）：
 
 ```bash
-open MyMacApp.xcodeproj
+flutter pub get
+flutter run
 ```
 
 ## 关于签名
 
-云端默认使用 `CODE_SIGNING_ALLOWED=NO` 构建未签名包，无需付费 Apple Developer 账号，开箱即用。首次打开时 macOS 可能提示「无法验证开发者」，执行以下命令或使用右键「打开」即可：
-
-```bash
-xattr -cr /Applications/MyMacApp.app
-```
-
-如需正式分发（签名 + 公证），在 GitHub 仓库 Settings → Secrets and variables → Actions 配置 `MACOS_CERTIFICATE`、`MACOS_CERTIFICATE_PWD`、`MACOS_KEYCHAIN_PWD` 等凭据后，可在 workflow 中扩展签名与 `xcrun notarytool` 步骤。
+三端均未做正式商店签名：
+- macOS 未签名：首次打开若提示「无法验证开发者」，按住 Control 点击 App →「打开」。
+- Windows 未签名：SmartScreen 可能提示「未知发布者」，点「更多信息」→「仍要运行」。
+- Android 使用调试密钥签名：安装时允许「未知来源」即可，不适合上架 Google Play。

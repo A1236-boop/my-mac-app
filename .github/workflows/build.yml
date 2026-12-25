@@ -1,4 +1,4 @@
-name: Build macOS App
+name: Build All Platforms
 
 on:
   push:
@@ -12,42 +12,121 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build & Package (macOS)
-    runs-on: macos-15
+  macos:
+    name: macOS (DMG)
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Xcode version
-        run: xcodebuild -version
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
 
-      - name: Build Release (ad-hoc / unsigned)
-        run: |
-          xcodebuild -project MyMacApp.xcodeproj \
-            -scheme MyMacApp \
-            -configuration Release \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+      - name: Fetch packages
+        run: flutter pub get
+
+      - name: Build macOS Release
+        run: flutter build macos --release
 
       - name: Package DMG
         run: |
           mkdir -p dist
-          hdiutil create -volname "MyMacApp" \
-            -srcfolder "build/Build/Products/Release/MyMacApp.app" \
+          hdiutil create -volname "视频播放器" \
+            -srcfolder "build/macos/Build/Products/Release/my_mac_app.app" \
             -ov -format UDZO "dist/MyMacApp.dmg"
 
-      - name: Upload artifact
+      - name: Upload DMG
         uses: actions/upload-artifact@v4
         with:
-          name: MyMacApp-dmg
+          name: MyMacApp-macOS-dmg
           path: dist/MyMacApp.dmg
           if-no-files-found: error
 
-      - name: Publish release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
+  windows:
+    name: Windows (Setup.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fetch packages
+        run: flutter pub get
+
+      - name: Build Windows Release
+        run: flutter build windows --release
+
+      - name: Package installer
+        shell: pwsh
+        run: |
+          mkdir -p dist
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyMacApp-Windows-Setup
+          path: dist/MyMacApp-Setup.exe
+          if-no-files-found: error
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fetch packages
+        run: flutter pub get
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyMacApp-Android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish Release
+    needs: [macos, windows, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/MyMacApp.dmg
+          files: |
+            artifacts/MyMacApp.dmg
+            artifacts/MyMacApp-Setup.exe
+            artifacts/app-release.apk
           generate_release_notes: true
