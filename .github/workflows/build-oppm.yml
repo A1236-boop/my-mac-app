@@ -1,0 +1,38 @@
+name: 构建一页纸项目管理 (Mac)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: 编译 Mac 版一页纸项目管理
+    runs-on: macos-26-intel
+    steps:
+      - name: 下载源码
+        uses: actions/checkout@v4
+
+      - name: 编译 SwiftUI 应用
+        run: |
+          set -e
+          mkdir -p "dist/一页纸项目管理.app/Contents/MacOS"
+          mkdir -p "dist/一页纸项目管理.app/Contents/Resources"
+          swiftc -O -swift-version 5 -parse-as-library oppm/Sources/*.swift \
+            -o "dist/一页纸项目管理.app/Contents/MacOS/OPPMStudio"
+          cp oppm/Info.plist "dist/一页纸项目管理.app/Contents/Info.plist"
+          cp oppm/Assets/AppIcon.icns "dist/一页纸项目管理.app/Contents/Resources/AppIcon.icns"
+
+      - name: 打包 DMG 安装包
+        run: |
+          hdiutil create -volname "一页纸项目管理" \
+            -srcfolder "dist/一页纸项目管理.app" \
+            -ov -format UDZO dist/OPPM-Studio.dmg
+
+      - name: 上传安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: OPPM-Studio-macOS-dmg
+          path: dist/OPPM-Studio.dmg
+          if-no-files-found: error
