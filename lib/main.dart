@@ -103,13 +103,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.video,
-      withData: false,
-    );
-    final path = result?.files.single.path;
-    if (path != null) {
-      await _open(path);
+    final files = await FilePicker.pickFiles(type: FileType.video);
+    if (files.isNotEmpty) {
+      final path = files.first.path;
+      if (path != null && path.isNotEmpty) {
+        await _open(path);
+      }
     }
   }
 
@@ -152,15 +151,13 @@ class _HomePageState extends State<HomePage> {
       ),
       body: isDesktop
           ? DropTarget(
-              onEnter: (_) => setState(() => _dragging = true),
-              onLeave: () => setState(() => _dragging = false),
-              onDrop: (details) async {
+              onDragEntered: (_) => setState(() => _dragging = true),
+              onDragExited: (_) => setState(() => _dragging = false),
+              onDragDone: (details) {
                 setState(() => _dragging = false);
-                for (final item in details.items) {
-                  if (item is DropFileItem && item.localPath != null) {
-                    await _open(item.localPath!);
-                    break;
-                  }
+                if (details.files.isNotEmpty) {
+                  final path = details.files.first.path;
+                  if (path.isNotEmpty) _open(path);
                 }
               },
               child: Stack(
