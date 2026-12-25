@@ -1,6 +1,13 @@
-# MyMacApp
+# MyMacApp（视频播放器）
 
-原生 SwiftUI macOS 应用，配套 GitHub Actions 云端自动打包。
+原生 SwiftUI + AVKit 的 macOS 本地视频播放器，配套 GitHub Actions 云端自动打包。
+
+## 功能
+
+- 点击「打开视频」或直接把视频文件拖进窗口播放
+- 支持播放 / 暂停、进度拖动、音量调节、全屏（AVKit 原生控制条）
+- 自动记住最近打开的 5 个视频，一键续看
+- 支持 MP4 / MOV / M4V 等 macOS 原生可播放格式
 
 ## 工作方式
 
