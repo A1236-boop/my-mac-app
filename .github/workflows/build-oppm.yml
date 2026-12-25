@@ -12,7 +12,7 @@ jobs:
     runs-on: macos-26-intel
     steps:
       - name: 下载源码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 编译 SwiftUI 应用
         run: |
@@ -31,7 +31,7 @@ jobs:
             -ov -format UDZO dist/OPPM-Studio.dmg
 
       - name: 上传安装包
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: OPPM-Studio-macOS-dmg
           path: dist/OPPM-Studio.dmg
