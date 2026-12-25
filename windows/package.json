@@ -1,0 +1,61 @@
+{
+  "name": "oppm-studio-windows",
+  "productName": "一页纸项目管理",
+  "version": "1.0.1",
+  "description": "一页纸项目管理（OPPM Studio）Windows 版：人工录入或上传图片，自动生成一页纸图表并导出",
+  "main": "main.js",
+  "author": "WorkBuddy",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "dependencies": {
+    "tesseract.js": "5.1.1"
+  },
+  "build": {
+    "appId": "com.workbuddy.oppm.studio",
+    "productName": "一页纸项目管理",
+    "copyright": "Copyright © 2026 WorkBuddy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/chi_sim.traineddata.gz",
+        "to": "chi_sim.traineddata.gz"
+      },
+      {
+        "from": "assets/app.ico",
+        "to": "app.ico"
+      }
+    ],
+    "win": {
+      "icon": "assets/app.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "一页纸项目管理",
+      "installerLanguages": ["zh_CN", "en_US"],
+      "language": "2052"
+    }
+  }
+}

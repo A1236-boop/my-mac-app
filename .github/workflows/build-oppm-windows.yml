@@ -1,0 +1,35 @@
+name: 构建一页纸项目管理 (Windows)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: 编译 Windows 版一页纸项目管理
+    runs-on: windows-latest
+    steps:
+      - name: 下载源码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装依赖
+        working-directory: windows
+        run: npm install --no-audit --no-fund
+
+      - name: 打包 Windows 安装程序
+        working-directory: windows
+        run: npm run dist
+
+      - name: 上传安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: OPPM-Studio-Windows-Setup
+          path: windows/dist/*.exe
+          if-no-files-found: error

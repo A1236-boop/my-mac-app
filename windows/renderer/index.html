@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>一页纸项目管理 · OPPM Studio v1.0.1</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">一页纸</span><b>一页纸项目管理</b><small>OPPM Studio v1.0.1</small></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">一页纸总览</button>
+      <button class="tab" data-tab="info">信息录入</button>
+      <button class="tab" data-tab="tasks">任务与进度</button>
+      <button class="tab" data-tab="budget">预算与图表</button>
+      <button class="tab" data-tab="photo">上传图片识别</button>
+    </nav>
+    <div class="actions">
+      <div class="dropdown" id="tplDropdown">
+        <button class="btn" id="tplBtn">模板 ▾</button>
+        <div class="menu">
+          <button data-act="clear">清空为空白模板</button>
+          <button data-act="demo">恢复演示数据</button>
+          <button data-act="open">打开工程文件 JSON…</button>
+          <button data-act="save">保存工程文件 JSON…</button>
+        </div>
+      </div>
+      <div class="dropdown" id="expDropdown">
+        <button class="btn primary" id="expBtn">导出 ▾</button>
+        <div class="menu">
+          <button data-act="png">导出一页纸高清 PNG</button>
+          <button data-act="pdf">导出 PDF</button>
+          <button data-act="csv">导出明细 CSV（Excel 可打开）</button>
+          <button data-act="json">保存工程文件 JSON</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="page-overview" class="page active">
+      <div class="board-toolbar">
+        <span>所见即所得：右侧录入任何信息或上传图片后，本页与所有图表自动刷新</span>
+        <span class="hint">导出图片即本页高清版（2280 × 约 1600 像素）</span>
+      </div>
+      <div class="board-wrap"><canvas id="boardCanvas"></canvas></div>
+    </section>
+
+    <section id="page-info" class="page"><div class="form-wrap" id="infoForm"></div></section>
+    <section id="page-tasks" class="page"><div class="form-wrap" id="tasksForm"></div></section>
+    <section id="page-budget" class="page"><div class="form-wrap" id="budgetForm"></div></section>
+    <section id="page-photo" class="page"><div class="form-wrap" id="photoForm"></div></section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="ocr.js"></script>
+  <script src="board.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
